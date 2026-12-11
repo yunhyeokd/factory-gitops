@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: line3 # --name에 적었던 이름
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: line3 # 이 Deployment가 관리할 Pod의 이름표
+  template:
+    metadata:
+      labels:
+        app: line3 # Pod에 붙일 이름표 (②와 같아야 함)
+    spec:
+      containers:
+        - name: line
+          image: 909427978348.dkr.ecr.ap-northeast-2.amazonaws.com/eks-lab-line:v1 # 이미지 버전
+          env: # -e로 전달했던 값을 적는 곳
+            - name: LINE_NAME
+              value: line3 # 화면에 나올 라인 이름
+            - name: FACTORY_URL
+              value: http://factory # 데이터를 보낼 주소
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
