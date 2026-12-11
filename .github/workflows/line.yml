@@ -1,0 +1,52 @@
+name: 라인 이미지 만들기
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "line/**" # line 폴더가 바뀌었을 때만 실행
+
+permissions:
+  id-token: write # AWS에 로그인할 때 필요
+  contents: write # 바뀐 YAML을 이 저장소에 push할 때 필요
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # GitHub가 빌려주는 컴퓨터에서 실행
+    steps:
+      - name: 1. 코드 가져오기
+        uses: actions/checkout@v7
+
+      - name: 2. AWS에 로그인
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::909427978348:role/factory-github-actions
+          aws-region: ap-northeast-2
+
+      - name: 3. ECR에 로그인
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: 4. 이미지를 만들어 ECR에 올리기
+        run: |
+          # line.py에 적힌 버전 읽기 (예: v3)
+          VERSION=$(grep '^VERSION' line/line.py | cut -d '"' -f 2)
+          IMAGE="${{ steps.ecr.outputs.registry }}/eks-lab-line:$VERSION"
+          docker build -t "$IMAGE" ./line
+          docker push "$IMAGE"
+          # 다음 단계에서도 쓸 수 있게 버전 저장
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+
+      - name: 5. line2.yaml의 버전을 바꿔 push
+        run: |
+          sed -i "s|eks-lab-line:v[0-9]*|eks-lab-line:$VERSION|" line2.yaml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add line2.yaml
+          # 바뀐 것이 있을 때만 기록하고 push
+          if git diff --cached --quiet; then
+            echo "버전이 같아서 바꿀 것이 없습니다."
+          else
+            git commit -m "line2를 $VERSION 로 변경"
+            git push
+          fi
