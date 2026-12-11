@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment # 죽어도 다시 켜지게 하려면?
+metadata:
+  name: factory
+spec:
+  replicas: 1 # 대시보드는 몇 개?
+  selector:
+    matchLabels:
+      app: factory # 이 이름표가 붙은 Pod를 관리
+  template:
+    metadata:
+      labels:
+        app: factory # Pod에 붙일 이름표는?
+    spec:
+      containers:
+        - name: factory
+          image: 909427978348.dkr.ecr.ap-northeast-2.amazonaws.com/eks-lab-factory:v1
+          ports:
+            - containerPort: 8000 # Dockerfile의 EXPOSE에 적은 포트는?
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+---
+apiVersion: v1
+kind: Service # IP가 바뀌어도 같은 이름으로 찾게 하려면?
+metadata:
+  name: factory
+spec:
+  selector:
+    app: factory # 어떤 이름표가 붙은 Pod로 보낼까?
+  ports:
+    - port: 80
+      targetPort: 8000 # Pod의 몇 번 포트로 보낼까?
