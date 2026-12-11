@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: line
-          image: 909427978348.dkr.ecr.ap-northeast-2.amazonaws.com/eks-lab-line:v2 # 이미지 버전
+          image: 909427978348.dkr.ecr.ap-northeast-2.amazonaws.com/eks-lab-line:v1 # 이미지 버전
           env: # -e로 전달했던 값을 적는 곳
             - name: LINE_NAME
               value: line2 # 화면에 나올 라인 이름
